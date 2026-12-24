@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#2a122e" />
+  <title>Plan Glúteos y Abdomen — 5 Días</title>
+  <style>
+    :root {
+      --bg: #120b16;
+      --surface: #1d1122;
+      --surface-2: #2a1832;
+      --accent: #b84b9e;
+      --accent-2: #7b3fe4;
+      --text: #f5eff8;
+      --muted: #b9a8c4;
+      --border: rgba(255, 255, 255, 0.12);
+      --ok: #38c172;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: linear-gradient(180deg, #120b16 0%, #190d20 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 84px;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(29, 17, 34, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px;
+    }
+    h1 { margin: 0; font-size: 1.15rem; }
+    .sub { color: var(--muted); font-size: 0.82rem; margin-top: 2px; }
+    .tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 10px 16px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .tab.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      border-color: transparent;
+      font-weight: 600;
+    }
+    main { max-width: 780px; margin: 0 auto; padding: 14px 16px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .exercise {
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+      margin-top: 12px;
+    }
+    .exercise:first-child { border-top: none; padding-top: 0; margin-top: 0; }
+    .ex-name { font-weight: 700; font-size: 0.98rem; }
+    .ex-meta { color: var(--muted); font-size: 0.82rem; margin: 3px 0 8px; }
+    .grid-weeks {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    label { font-size: 0.75rem; color: var(--muted); display: block; margin-bottom: 3px; }
+    input, select, button {
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 9px 10px;
+      font-size: 0.88rem;
+    }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .btn {
+      cursor: pointer;
+      font-weight: 600;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      border: none;
+    }
+    .btn-ghost { background: var(--surface-2); cursor: pointer; }
+    .timer-bar {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      background: rgba(24, 13, 30, 0.97);
+      border-top: 1px solid var(--border);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      z-index: 20;
+    }
+    .timer-time { font-variant-numeric: tabular-nums; font-size: 1.25rem; font-weight: 700; }
+    .timer-actions { display: flex; gap: 6px; }
+    .timer-actions button { width: auto; padding: 8px 12px; }
+    ul { margin: 6px 0 0 18px; color: var(--muted); line-height: 1.5; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; background: rgba(56,193,114,0.16); color: var(--ok); font-size: 0.75rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Plan Glúteos y Abdomen — 5 Días</h1>
+    <div class="sub">Progresión Sem 1–4 · Enfoque RIR 2 · Guardado local</div>
+  </header>
+  <nav class="tabs" id="tabs"></nav>
+  <main id="content"></main>
+
+  <div class="timer-bar">
+    <div>
+      <div class="sub" style="margin:0;">Descanso</div>
+      <div class="timer-time" id="timerDisplay">01:30</div>
+    </div>
+    <div class="timer-actions">
+      <button class="btn-ghost" onclick="setTimer(60)">60s</button>
+      <button class="btn-ghost" onclick="setTimer(90)">90s</button>
+      <button class="btn" id="timerToggle" onclick="toggleTimer()">Iniciar</button>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'plan_gluteos_abdomen_v1';
+    const TABS = [
+      { id: 'resumen', label: 'Resumen' },
+      { id: 'g1', label: 'Glúteos 1' },
+      { id: 'g2', label: 'Glúteos 2' },
+      { id: 'g3', label: 'Glúteos 3' },
+      { id: 'a1', label: 'Abdomen 1' },
+      { id: 'a2', label: 'Abdomen 2' },
+      { id: 'tips', label: 'Tips' }
+    ];
+
+    const ROUTINES = {
+      g1: {
+        title: 'Día 1 — Glúteos (Énfasis extensión / Hip Thrust)',
+        items: [
+          { id: 'g1_1', name: 'Hip Thrust con barra o mancuerna', meta: '4 series × 8–12 reps · RIR 2', base: '20 kg' },
+          { id: 'g1_2', name: 'Peso muerto rumano (RDL)', meta: '3 series × 10–12 reps · RIR 2', base: '16 kg' },
+          { id: 'g1_3', name: 'Patada en polea o banda', meta: '3 series × 15 reps/lado · RIR 2', base: 'Banda media' }
+        ]
+      },
+      g2: {
+        title: 'Día 2 — Glúteos (Énfasis unilateral)',
+        items: [
+          { id: 'g2_1', name: 'Sentadilla búlgara o zancada atrás', meta: '3 series × 8–10 reps/lado · RIR 2', base: '8 kg c/u' },
+          { id: 'g2_2', name: 'Prensa inclinada (pies altos)', meta: '3 series × 12–15 reps · RIR 2', base: '40 kg' },
+          { id: 'g2_3', name: 'Abducción en máquina o banda', meta: '4 series × 15–20 reps · RIR 2', base: '25 kg' }
+        ]
+      },
+      g3: {
+        title: 'Día 3 — Glúteos (Bombeo y estabilidad)',
+        items: [
+          { id: 'g3_1', name: 'Puente de glúteo a una pierna', meta: '3 series × 12 reps/lado · RIR 2', base: 'Peso corporal' },
+          { id: 'g3_2', name: 'Sentadilla goblet / sumo', meta: '3 series × 10–12 reps · RIR 2', base: '14 kg' },
+          { id: 'g3_3', name: 'Monster walk con banda', meta: '3 series × 15 pasos/lado', base: 'Banda fuerte' }
+        ]
+      },
+      a1: {
+        title: 'Día 4 — Abdomen (Flexión y control)',
+        items: [
+          { id: 'a1_1', name: 'Crunch en polea o colchoneta', meta: '4 series × 12–15 reps · RIR 2', base: '15 kg' },
+          { id: 'a1_2', name: 'Elevación de piernas acostada/colgada', meta: '3 series × 10–15 reps · RIR 2', base: 'Controlado' },
+          { id: 'a1_3', name: 'Plancha frontal', meta: '3 series × 30–45 seg', base: '30s' }
+        ]
+      },
+      a2: {
+        title: 'Día 5 — Abdomen (Oblicuos y anti-rotación)',
+        items: [
+          { id: 'a2_1', name: 'Press Pallof o giro ruso controlado', meta: '3 series × 12/lado · RIR 2', base: '6 kg' },
+          { id: 'a2_2', name: 'Dead bug / bicho muerto', meta: '3 series × 10/lado', base: 'Lento' },
+          { id: 'a2_3', name: 'Plancha lateral', meta: '3 series × 25–40 seg/lado', base: '25s' }
+        ]
+      }
+    };
+
+    let state = loadState();
+    let activeTab = 'resumen';
+    let remaining = 90;
+    let intervalId = null;
+
+    function loadState() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || { logs: {}, status: {} };
+      } catch {
+        return { logs: {}, status: {} };
+      }
+    }
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function renderTabs() {
+      const el = document.getElementById('tabs');
+      el.innerHTML = TABS.map(t =>
+        `<button class="tab ${t.id === activeTab ? 'active' : ''}" onclick="switchTab('${t.id}')">${t.label}</button>`
+      ).join('');
+    }
+    function switchTab(id) {
+      activeTab = id;
+      renderTabs();
+      renderContent();
+    }
+
+    function renderContent() {
+      const el = document.getElementById('content');
+      if (activeTab === 'resumen') {
+        const doneCount = Object.values(state.status || {}).filter(v => v === 'Completado').length;
+        el.innerHTML = `
+          <div class="card">
+            <span class="badge">Guardado automático</span>
+            <h2 style="margin:8px 0 6px;">Seguimiento mensual</h2>
+            <p class="sub">Sesiones marcadas como completadas: <strong>${doneCount}</strong></p>
+            <div class="row">
+              <button class="btn-ghost" onclick="exportData()">Exportar JSON</button>
+              <button class="btn-ghost" onclick="document.getElementById('importFile').click()">Importar JSON</button>
+              <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)" />
+            </div>
+          </div>
+          <div class="card">
+            <h3 style="margin:0 0 6px;">Cómo usar RIR 2</h3>
+            <p class="sub" style="margin:0;">Detente cuando sientas que podrías hacer 2 repeticiones más con buena técnica. Sube carga solo si completas el rango alto en todas las series.</p>
+          </div>
+        `;
+        return;
+      }
+      if (activeTab === 'tips') {
+        el.innerHTML = `
+          <div class="card">
+            <h2 style="margin:0 0 8px;">Tips clave</h2>
+            <ul>
+              <li>Prioriza el rango completo y pausa de 1 segundo en la contracción máxima.</li>
+              <li>Descansa 90–120 s en básicos y 60–90 s en accesorios o abdomen.</li>
+              <li>Si cambias de mes, exporta tu JSON antes de borrar datos.</li>
+            </ul>
+          </div>
+        `;
+        return;
+      }
+      const r = ROUTINES[activeTab];
+      const st = state.status[activeTab] || 'Pendiente';
+      el.innerHTML = `
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <h2 style="margin:0;font-size:1.05rem;">${r.title}</h2>
+            <select style="width:auto;" onchange="setStatus('${activeTab}', this.value)">
+              <option ${st === 'Pendiente' ? 'selected' : ''}>Pendiente</option>
+              <option ${st === 'En progreso' ? 'selected' : ''}>En progreso</option>
+              <option ${st === 'Completado' ? 'selected' : ''}>Completado</option>
+            </select>
+          </div>
+          ${r.items.map(ex => {
+            const exLogs = state.logs[ex.id] || {};
+            return `
+              <div class="exercise">
+                <div class="ex-name">${ex.name}</div>
+                <div class="ex-meta">${ex.meta} · Base orientativa: ${ex.base}</div>
+                <div class="grid-weeks">
+                  ${[1,2,3,4].map(w => `
+                    <div>
+                      <label>Peso Sem ${w}</label>
+                      <input type="text" placeholder="${ex.base}" value="${(exLogs['w'+w] || '').replace(/"/g,'&quot;')}"
+                        oninput="updateLog('${ex.id}','w${w}',this.value)" />
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function updateLog(exId, week, val) {
+      state.logs[exId] = state.logs[exId] || {};
+      state.logs[exId][week] = val;
+      saveState();
+    }
+    function setStatus(tabId, val) {
+      state.status[tabId] = val;
+      saveState();
+    }
+    function setTimer(sec) {
+      clearInterval(intervalId);
+      intervalId = null;
+      remaining = sec;
+      document.getElementById('timerToggle').textContent = 'Iniciar';
+      updateTimerDisplay();
+    }
+    function toggleTimer() {
+      const btn = document.getElementById('timerToggle');
+      if (intervalId) {
+        clearInterval(intervalId);
+        intervalId = null;
+        btn.textContent = 'Iniciar';
+        return;
+      }
+      btn.textContent = 'Pausar';
+      intervalId = setInterval(() => {
+        if (remaining > 0) {
+          remaining--;
+          updateTimerDisplay();
+        } else {
+          clearInterval(intervalId);
+          intervalId = null;
+          btn.textContent = 'Iniciar';
+        }
+      }, 1000);
+    }
+    function updateTimerDisplay() {
+      const m = String(Math.floor(remaining / 60)).padStart(2, '0');
+      const s = String(remaining % 60).padStart(2, '0');
+      document.getElementById('timerDisplay').textContent = `${m}:${s}`;
+    }
+    function exportData() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'respaldo_rutina_gluteos_abdomen.json';
+      a.click();
+    }
+    function importData(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          state = JSON.parse(reader.result);
+          saveState();
+          renderContent();
+        } catch {
+          alert('Archivo JSON no válido');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    renderTabs();
+    renderContent();
+    updateTimerDisplay();
+  </script>
+</body>
+</html>
